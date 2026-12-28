@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#1d4474">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#14202f">
+<title>Vokabeltrainer</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<main id="themen" class="seite" hidden>
+  <h1>Vokabeltrainer</h1>
+  <p id="themen-hinweis"></p>
+  <ul id="themen-liste"></ul>
+  <form id="thema-form" class="zeile">
+    <input id="thema-name" aria-label="Name des neuen Themas" placeholder="Neues Thema, z. B. Spanisch" autocomplete="off" maxlength="80">
+    <button class="haupt">Thema anlegen</button>
+  </form>
+  <p id="thema-fehler" class="fehler" role="alert"></p>
+
+  <section class="sicherung">
+    <h2>Sicherung</h2>
+    <p>Deine Karten liegen nur in diesem Browser. Die Sicherung ist eine Datei mit allen Themen, Leveln und dem Lernverlauf.</p>
+    <p id="sicherung-stand"></p>
+    <div class="zeile">
+      <button id="sichern">Alles sichern</button>
+      <button id="wiederherstellen">Wiederherstellen …</button>
+    </div>
+  </section>
+</main>
+
+<div id="arbeit" hidden>
+  <header>
+    <a id="zurueck" href="#/" aria-label="Zurück zur Themenauswahl"><span aria-hidden="true">‹</span> Themen</a>
+    <h1 id="thema-titel"></h1>
+    <nav aria-label="Bereiche">
+      <a data-reiter="abfrage">Abfrage</a>
+      <a data-reiter="liste">Lernliste</a>
+      <a data-reiter="statistik">Statistik</a>
+    </nav>
+  </header>
+
+  <main id="abfrage" class="seite" hidden>
+    <div class="zeile filter">
+      <label>Richtung
+        <select id="richtung">
+          <option value="vorne">Vorderseite zeigen</option>
+          <option value="hinten">Rückseite zeigen</option>
+          <option value="zufall">zufällig</option>
+        </select>
+      </label>
+      <label>Karten <select id="abfrage-level" class="level-auswahl"></select></label>
+    </div>
+    <div id="karteikarte">
+      <div class="kartenkopf"><span id="karte-seite"></span><span id="karte-level"></span></div>
+      <div class="karteninhalt">
+        <p id="frage" dir="auto"></p>
+        <p id="loesung" dir="auto" aria-live="polite"></p>
+        <div id="leer-aktionen" class="zeile">
+          <button data-aktion="importieren" class="haupt">CSV importieren …</button>
+          <button data-aktion="neue-karte">Neue Karte …</button>
+        </div>
+      </div>
+    </div>
+    <div id="antwort-knoepfe">
+      <button id="zeigen" class="haupt">Lösung zeigen</button>
+      <button id="falsch"><span aria-hidden="true">✗</span> Nicht gewusst</button>
+      <button id="richtig"><span aria-hidden="true">✓</span> Gewusst</button>
+    </div>
+    <div class="fusszeile"><span id="rueckmeldung" role="status"></span><span id="sitzung"></span></div>
+  </main>
+
+  <main id="liste" class="seite" hidden>
+    <div class="zeile">
+      <button data-aktion="neue-karte" class="haupt">Neue Karte …</button>
+      <button data-aktion="importieren">CSV importieren …</button>
+      <button id="exportieren">CSV exportieren</button>
+    </div>
+    <div class="zeile filter">
+      <label>Anzeigen <select id="liste-level" class="level-auswahl"></select></label>
+      <input id="suche" type="search" aria-label="Karten suchen" placeholder="Suchen …" autocomplete="off">
+      <span id="liste-anzahl" role="status"></span>
+    </div>
+    <table class="karten">
+      <thead><tr>
+        <th data-sortierung="level"><button>Level</button></th>
+        <th data-sortierung="vorne"><button>Vorderseite</button></th>
+        <th data-sortierung="hinten"><button>Rückseite</button></th>
+        <th data-sortierung="quote"><button>Gewusst</button></th>
+      </tr></thead>
+      <tbody id="liste-karten"></tbody>
+    </table>
+    <p class="leise">Tippe auf eine Karte, um sie zu bearbeiten oder zu löschen.</p>
+  </main>
+
+  <main id="statistik" class="seite" hidden>
+    <dl id="kennzahlen"></dl>
+    <h2>Karten pro Level</h2>
+    <div id="level-diagramm" class="diagramm"></div>
+    <h2>Trefferquote pro Tag, letzte 30 Tage</h2>
+    <p id="verlauf-hinweis" class="leise" role="status"></p>
+    <div id="verlauf-diagramm" class="diagramm verlauf"></div>
+    <section id="schwierige">
+      <h2>Schwierigste Karten (meiste Fehler)</h2>
+      <table class="karten">
+        <thead><tr><th>Level</th><th>Vorderseite</th><th>Rückseite</th><th>Gewusst</th></tr></thead>
+        <tbody id="schwierige-karten"></tbody>
+      </table>
+    </section>
+  </main>
+</div>
+
+<dialog id="karten-dialog" aria-labelledby="karten-titel">
+  <form id="karten-form">
+    <h2 id="karten-titel"></h2>
+    <label>Vorderseite <input id="karte-vorne" dir="auto" autocomplete="off" autocapitalize="off"></label>
+    <label>Rückseite <input id="karte-hinten" dir="auto" autocomplete="off" autocapitalize="off"></label>
+    <label>Level <select id="karte-level-feld"></select></label>
+    <p id="karten-status" role="status"></p>
+    <div class="zeile dialog-knoepfe">
+      <button type="button" id="karte-loeschen" class="gefahr">Löschen …</button>
+      <button type="button" id="karten-schliessen">Schließen</button>
+      <button class="haupt">Speichern</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="umbenennen-dialog" aria-labelledby="umbenennen-titel">
+  <form id="umbenennen-form">
+    <h2 id="umbenennen-titel">Thema bearbeiten</h2>
+    <label>Name <input id="umbenennen-name" autocomplete="off" maxlength="80"></label>
+    <p id="umbenennen-fehler" class="fehler" role="alert"></p>
+    <div class="zeile dialog-knoepfe">
+      <button type="button" id="thema-loeschen" class="gefahr">Löschen …</button>
+      <button type="button" id="umbenennen-schliessen">Abbrechen</button>
+      <button class="haupt">Speichern</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="meldung" aria-labelledby="meldung-titel">
+  <form method="dialog">
+    <h2 id="meldung-titel"></h2>
+    <p id="meldung-text"></p>
+    <details id="meldung-details"><summary>Details</summary><pre></pre></details>
+    <div class="zeile dialog-knoepfe">
+      <button value="nein" id="meldung-nein">Abbrechen</button>
+      <button value="ja" id="meldung-ja" class="haupt">OK</button>
+    </div>
+  </form>
+</dialog>
+
+<input type="file" id="csv-datei" hidden>
+<input type="file" id="sicherung-datei" hidden>
+<noscript>Der Vokabeltrainer braucht JavaScript.</noscript>
+<script src="lernlogik.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
